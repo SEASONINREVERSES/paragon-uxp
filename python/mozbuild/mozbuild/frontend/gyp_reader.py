@@ -298,9 +298,10 @@ def read_from_gyp(config, path, output, vars, no_chromium, no_unified, action_ov
                     # special-case includes of <(PRODUCT_DIR)/dist/ to match
                     # handle_copies above. This is used for NSS' exports.
                     include = '!/dist/include/' + include[len(product_dir_dist):]
-                elif include.startswith(config.topobjdir):
+                elif (include.lower().startswith(config.topobjdir.lower())
+                      if sys.platform == 'win32' else include.startswith(config.topobjdir)):
                     # NSPR_INCLUDE_DIR gets passed into the NSS build this way.
-                    include = '!/' + mozpath.relpath(include, config.topobjdir)
+                    include = '!/' + include[len(config.topobjdir):].lstrip('/')
                 else:
                   # moz.build expects all LOCAL_INCLUDES to exist, so ensure they do.
                   #
